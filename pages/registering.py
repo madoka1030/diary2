@@ -60,7 +60,7 @@ try:
         st.error("スプレッドシートの2行目に項目名がありません。")
         st.stop()
 
-    header_row = all_rows:
+    header_row = all_rows[1]
     headers = [
         str(val).strip() if pd.notna(val) and str(val).strip() != "" else f"項目{col_idx + 1}"
         for col_idx, val in enumerate(header_row)
