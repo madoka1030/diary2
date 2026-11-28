@@ -4,7 +4,7 @@ import pandas as pd
 import streamlit as st
 from streamlit_gsheets import GSheetsConnection
 
-ANY_IMAGE_PATH = Path(__file__).resolve().parent.parent / "plant.jpg"
+PLANT_IMAGE_PATH = Path(__file__).resolve().parent.parent / "plant.jpg"
 
 st.set_page_config(page_title="植物データ登録", layout="wide")
 with st.container(key="registering_title_row"):
