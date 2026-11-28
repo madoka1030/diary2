@@ -1,6 +1,25 @@
 import streamlit as st
 
-
+def check_password(): 
+    
+    if st.session_state.get("authenticated", False):
+        return True 
+    
+    st.title("🔒 ログイン")
+    password = st.text_input("パスワードを入力してください", type="password") 
+    
+    if st.button("ログイン"):
+         # ★下の「himitsu123」を、お好きな合言葉に書き換えてください★ 
+         if password == "madtad0813":
+             st.session_state["authenticated"] = True
+             st.rerun() # 画面を再読み込みしてアプリを表示 
+         else:
+             st.error("パスワードが違います") 
+    return False 
+# パスワードが合っていない場合は、ここで処理をストップする 
+if not check_password():
+    st.stop()
+    
 def render_home() -> None:
     st.markdown(
         """
