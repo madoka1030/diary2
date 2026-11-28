@@ -10,7 +10,7 @@ def check_password():
     
     if st.button("ログイン"):
          # ★下の「himitsu123」を、お好きな合言葉に書き換えてください★ 
-         if password == "madtad0813":
+         if password == st.secrets["password"]:
              st.session_state["authenticated"] = True
              st.rerun() # 画面を再読み込みしてアプリを表示 
          else:
