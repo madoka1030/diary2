@@ -50,6 +50,10 @@ try:
     conn = st.connection("gsheets", type=GSheetsConnection)
     raw_df = conn.read(header=None, ttl=0)
 
+    if len(raw_df) < 2:
+        st.error("スプレッドシートの2行目に項目名がありません。")
+        st.stop()
+
     header_row = raw_df.iloc[1]
     headers = [
         str(val).strip() if pd.notna(val) and str(val).strip() != "" else f"項目{col_idx + 1}"
