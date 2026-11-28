@@ -8,6 +8,7 @@ from urllib.request import urlopen
 from zipfile import BadZipFile
 
 import requests
+import openpyxl
 import streamlit as st
 
 st.set_page_config(
