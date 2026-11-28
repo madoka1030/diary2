@@ -7,8 +7,7 @@ from urllib.parse import urlencode
 from urllib.request import urlopen
 from zipfile import BadZipFile
 
-import openpyxl
-from openpyxl.utils.exceptions import InvalidFileException
+import requests
 import streamlit as st
 
 st.set_page_config(
@@ -141,11 +140,13 @@ def parse_temperature_threshold(value: object) -> float | None:
 
 def load_plant_temperature_limits(
 ) -> tuple[list[tuple[str, float | None, float | None]], list[str]]:
-    workbook = openpyxl.load_workbook(DATA_PATH, read_only=True, data_only=True)
-    try:
-        sheet = workbook.worksheets[0]
-        headers = [cell.value for cell in sheet[2]]
-        try:
+    gas_url = st.secrets.get("GAS_URL")
+    res = requests.get(gas_url)
+    res.raise_for_status()
+    all_rows = res.json()    
+
+    headers = [str(val).strip() for val in all_rows[1]]
+           try:
             name_column = headers.index("種類")
             minimum_column = headers.index("最低気温")
             maximum_column = headers.index("最高気温")
@@ -154,7 +155,7 @@ def load_plant_temperature_limits(
 
         plant_limits = []
         invalid_thresholds = []
-        for row in sheet.iter_rows(min_row=3, values_only=True):
+        for row in all_rows[2:]:
             name_value = row[name_column] if name_column < len(row) else None
             if name_value is None or not str(name_value).strip():
                 continue
