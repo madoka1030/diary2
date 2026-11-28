@@ -146,7 +146,7 @@ def load_plant_temperature_limits(
     all_rows = res.json()    
 
     headers = [str(val).strip() for val in all_rows[1]]
-           try:
+    try:
             name_column = headers.index("種類")
             minimum_column = headers.index("最低気温")
             maximum_column = headers.index("最高気温")
