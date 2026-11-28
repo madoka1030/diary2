@@ -1,10 +1,10 @@
 from pathlib import Path
 
-import openpyxl
+import pandas as pd
 import streamlit as st
+from streamlit_gsheets import GSheetsConnection
 
-EXCEL_PATH = Path(__file__).with_name("data.xlsx")
-PLANT_IMAGE_PATH = Path(__file__).resolve().parent.parent / "plant.jpg"
+ANY_IMAGE_PATH = Path(__file__).resolve().parent.parent / "plant.jpg"
 
 st.set_page_config(page_title="植物データ登録", layout="wide")
 with st.container(key="registering_title_row"):
@@ -46,20 +46,16 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-if not EXCEL_PATH.exists():
-    st.error(f"{EXCEL_PATH.name} が見つかりません。")
-    st.stop()
-
 try:
-    workbook = openpyxl.load_workbook(EXCEL_PATH)
-    sheet = workbook.worksheets[0]
-    headers = [
-        str(cell.value).strip()
-        if cell.value is not None
-        else f"項目{cell.column}"
-        for cell in sheet[2]
-    ]
+    conn = st.connection("gsheets", type=GSheetsConnection)
+    raw_df = conn.read(header=None, ttl=0)
 
+    header_row = raw_df.iloc[1]
+    headers = [
+        str(val).strip() if pd.notna(val) and str(val).strip() != "" else f"項目{col_idx + 1}"
+        for col_idx, val in enumerate(header_row)
+    ]
+    
     if not any(headers):
         st.error("2行目に項目名がありません。")
         st.stop()
@@ -67,7 +63,7 @@ try:
     with st.form("excel_register_form", clear_on_submit=True):
         values = {}
 
-        for index, header in enumerate(headers, start=1):
+        for index, header in enumerate(headers):
             if not header:
                 continue
             values[index] = st.text_input(header)
@@ -77,21 +73,18 @@ try:
     if submitted:
         row = [
             values.get(index, "")
-            for index in range(1, sheet.max_column + 1)
+            for index in range(len(headers))
         ]
 
         if not any(str(value).strip() for value in row):
             st.warning("登録する内容を1つ以上入力してください。")
         else:
-            sheet.append(row)
-            workbook.save(EXCEL_PATH)
+            new_row_df = pd.DataFrame([row], columns=raw_df.columns)
+            updated_df = pd.concat([raw_df, new_row_df], ignore_index=True)
+            conn.update(data=updated_df)
+                                   
+            st.success("Googleスプレッドシートにデータを登録しました！")
 
-            st.success(
-                f"データを登録しました。保存先: {EXCEL_PATH.resolve()}"
-            )
-
-except PermissionError:
-    st.error("Excelファイルが開かれているため、保存できません。ファイルを閉じて再実行してください。")
 except Exception as error:
     st.error(f"処理中にエラーが発生しました: {error}")
 
