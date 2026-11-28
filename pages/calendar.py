@@ -147,35 +147,31 @@ def load_plant_temperature_limits(
 
     headers = [str(val).strip() for val in all_rows[1]]
     try:
-            name_column = headers.index("種類")
-            minimum_column = headers.index("最低気温")
-            maximum_column = headers.index("最高気温")
-        except ValueError as error:
-            raise ValueError("植物データの項目名が正しくありません。") from error
+        name_column = headers.index("種類")
+        minimum_column = headers.index("最低気温")
+        maximum_column = headers.index("最高気温")
+    except ValueError as error:
+        raise ValueError("植物データの項目名が正しくありません。") from error
 
-        plant_limits = []
-        invalid_thresholds = []
-        for row in all_rows[2:]:
-            name_value = row[name_column] if name_column < len(row) else None
-            if name_value is None or not str(name_value).strip():
-                continue
+    plant_limits = []
+    invalid_thresholds = []
+    for row in all_rows[2:]:
+        name_value = row[name_column] if name_column < len(row) else None
+        if name_value is None or not str(name_value).strip():
+            continue
 
-            name = str(name_value).strip()
-            minimum_value = (
-                row[minimum_column] if minimum_column < len(row) else None
-            )
-            maximum_value = (
-                row[maximum_column] if maximum_column < len(row) else None
-            )
-            minimum = parse_temperature_threshold(minimum_value)
-            maximum = parse_temperature_threshold(maximum_value)
-            if minimum_value is not None and str(minimum_value).strip() and minimum is None:
-                invalid_thresholds.append(f"{name}（最低気温）")
-            if maximum_value is not None and str(maximum_value).strip() and maximum is None:
-                invalid_thresholds.append(f"{name}（最高気温）")
-            plant_limits.append((name, minimum, maximum))
+        name = str(name_value).strip()
+        minimum_value = row[minimum_column] if minimum_column < len(row) else None
+        maximum_value = row[maximum_column] if maximum_column < len(row) else None
+        minimum = parse_temperature_threshold(minimum_value)
+        maximum = parse_temperature_threshold(maximum_value)
+        if minimum_value is not None and str(minimum_value).strip() and minimum is None:
+            invalid_thresholds.append(f"{name}（最低気温）")
+        if maximum_value is not None and str(maximum_value).strip() and maximum is None:
+            invalid_thresholds.append(f"{name}（最高気温）")
+        plant_limits.append((name, minimum, maximum))
 
-        return plant_limits, invalid_thresholds
+    return plant_limits, invalid_thresholds
     finally:
         workbook.close()
 
