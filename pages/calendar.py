@@ -172,8 +172,8 @@ def load_plant_temperature_limits(
         plant_limits.append((name, minimum, maximum))
 
     return plant_limits, invalid_thresholds
-    finally:
-        workbook.close()
+finally:
+    workbook.close()
 
 
 def load_saved_coordinates() -> tuple[str, str]:
