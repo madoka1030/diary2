@@ -1,8 +1,7 @@
 from pathlib import Path
 
-import pandas as pd
+import requests
 import streamlit as st
-from streamlit_gsheets import GSheetsConnection
 
 PLANT_IMAGE_PATH = Path(__file__).resolve().parent.parent / "plant.jpg"
 
@@ -46,24 +45,26 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-try:
-    conn = st.connection("gsheets", type=GSheetsConnection)
-    raw_df = conn.read(header=None, ttl=0)
+gas_url = st.secrets.get("GAS_URL")
+if not gas_url:
+    st.error("SecretsにGAS_URLが設定されていません。")
+    st.stop()
 
-    if len(raw_df) < 2:
+try:
+    response = requests.get(gas_url)
+    response.raise_for_status()
+    all_rows = response.json()
+    
+    if len(all_rows) < 2:
         st.error("スプレッドシートの2行目に項目名がありません。")
         st.stop()
 
-    header_row = raw_df.iloc[1]
+    header_row = all_rows
     headers = [
         str(val).strip() if pd.notna(val) and str(val).strip() != "" else f"項目{col_idx + 1}"
         for col_idx, val in enumerate(header_row)
     ]
     
-    if not any(headers):
-        st.error("2行目に項目名がありません。")
-        st.stop()
-
     with st.form("excel_register_form", clear_on_submit=True):
         values = {}
 
@@ -83,10 +84,8 @@ try:
         if not any(str(value).strip() for value in row):
             st.warning("登録する内容を1つ以上入力してください。")
         else:
-            new_row_df = pd.DataFrame([row], columns=raw_df.columns)
-            updated_df = pd.concat([raw_df, new_row_df], ignore_index=True)
-            conn.update(data=updated_df)
-                                   
+            post_res = requests.post(gas_url, json=row)
+            post_res.raise_for_status()                                           
             st.success("Googleスプレッドシートにデータを登録しました！")
 
 except Exception as error:
