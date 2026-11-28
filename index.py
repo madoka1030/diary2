@@ -81,7 +81,7 @@ def render_home() -> None:
         st.image("Garden.jpg") 
         
 # --- 3. 認証状態によって表示するページを完全に切り替える --- 
-if notst.session_state.get("authenticated", False):
+if not st.session_state.get("authenticated", False):
     # ログイン前は「ログイン画面」だけを登録する（他のページには一切アクセス不可）
     login_page = st.Page(render_login, title="ログイン", default=True)
     current_page = st.navigation([login_page], position="hidden")
