@@ -1,7 +1,8 @@
 from pathlib import Path
 
+import pandas as pd
+import requests
 import streamlit as st
-from streamlit_gsheets import GSheetsConnection
 
 st.set_page_config(
     page_title="データ検索",
@@ -26,11 +27,21 @@ with st.container(key="search_title_row"):
         with hatena_column:
             st.image(hatena_image_path, width=150)
 
+gas_url = st.secrets.get("GAS_URL")
+if not gas_url:
+    st.error("SecretsにGAS＿URLが設定されていません。")
+    st.stop()
+
 try:
-    conn = st.connection("gsheets", type=GSheetsConnection)
-    df = conn.read(header=1, ttl=0)
+    response = requests.get(gas_url)
+    response.raise_for_status()
+    all_rows = response.json()
+
+    headers = [str(val).strip() for val in all_rows[1]]
+    data_rows = all_rows[2:]
+    df = pd.DataFrame(data_rows, columns=headers)
 except Exception as error:
-    st.error(f"Googleスプレッドシートを読み込めませんでした: {error}")
+    st.error(f"Googleスプレッドシートを読み込めませんでした:{error}")
     st.stop()
 
 search_value = st.text_input(
