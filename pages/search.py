@@ -1,7 +1,7 @@
 from pathlib import Path
 
-import pandas as pd
 import streamlit as st
+from streamlit_gsheets import GSheetsConnection
 
 st.set_page_config(
     page_title="データ検索",
@@ -26,15 +26,11 @@ with st.container(key="search_title_row"):
         with hatena_column:
             st.image(hatena_image_path, width=150)
 
-excel_path = Path(__file__).with_name("data.xlsx")
-
 try:
-    df = pd.read_excel(excel_path, sheet_name=0, header=1)
-except FileNotFoundError:
-    st.error(f"Excelファイルが見つかりません: {excel_path}")
-    st.stop()
+    conn = st.connection("gsheets", type=GSheetsConnection)
+    df = conn.read(header=1, ttl=0)
 except Exception as error:
-    st.error(f"Excelファイルを読み込めませんでした: {error}")
+    st.error(f"Googleスプレッドシートを読み込めませんでした: {error}")
     st.stop()
 
 search_value = st.text_input(
