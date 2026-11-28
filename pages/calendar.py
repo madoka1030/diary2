@@ -369,7 +369,7 @@ if weather is None:
 else:
     try:
         plant_limits, invalid_thresholds = load_plant_temperature_limits()
-    except (OSError, ValueError, BadZipFile, InvalidFileException) as error:
+    except Exception as error:
         st.error(f"植物データの気温項目を読み込めませんでした: {error}")
     else:
         minimum_value = weather["temperature_min"]
